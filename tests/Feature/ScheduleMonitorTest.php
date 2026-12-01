@@ -6,6 +6,7 @@ use Cinderwatch\ScheduleMonitor\ScheduleClient;
 use GuzzleHttp\Psr7\HttpFactory;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Artisan;
@@ -153,6 +154,16 @@ it('sends a succeeded heartbeat with run metrics when a task finishes', function
         ->and($body['exit_code'])->toBe(0);
 })->group('schedule-monitor');
 
+it('sends a skipped heartbeat when a constraint skips a task', function () {
+    $http = new FakeHttpClient;
+    $schedule = new Schedule('UTC');
+    $event = $schedule->command('inspire')->everyMinute()->when(fn (): bool => false);
+
+    syncedMonitor($http, $schedule)->handleSkipped(new ScheduledTaskSkipped($event));
+
+    expect(lastHeartbeat($http))->toBe([SYNCED_TASK_URL, ['event' => 'skipped']]);
+})->group('schedule-monitor');
+
 it('leaves a non-zero exit to the failed heartbeat', function () {
     $http = new FakeHttpClient;
     $schedule = new Schedule('UTC');
@@ -218,5 +229,6 @@ it('listens to scheduled task events when enabled', function () {
 
     expect(app('events')->hasListeners(ScheduledTaskStarting::class))->toBeTrue()
         ->and(app('events')->hasListeners(ScheduledTaskFinished::class))->toBeTrue()
-        ->and(app('events')->hasListeners(ScheduledTaskFailed::class))->toBeTrue();
+        ->and(app('events')->hasListeners(ScheduledTaskFailed::class))->toBeTrue()
+        ->and(app('events')->hasListeners(ScheduledTaskSkipped::class))->toBeTrue();
 })->group('schedule-monitor');

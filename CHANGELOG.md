@@ -2,15 +2,11 @@
 
 All notable changes to `cinderwatch/cinder-laravel` are documented here.
 
-## [1.1.0] - 2026-11-28
-
-### Added
-
-- Bind `Cinderwatch\Transport\Transport` in your app to deliver telemetry your own way. The default stays `SyncTransport`.
+## [1.0.1] - 2026-12-01
 
 ### Fixed
 
-- Telemetry sent over HTTP now gives up after `timeoutSeconds` when Guzzle is installed, instead of waiting with no timeout.
+- Scheduled tasks skipped by a `->when()` or `->skip()` constraint send a `skipped` heartbeat instead of nothing, so Cinder no longer reports them as late.
 
 ## [1.0.0] - 2026-11-27
 

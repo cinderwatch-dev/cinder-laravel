@@ -8,6 +8,7 @@ use Cinderwatch\ScheduleMonitor\ScheduledTask;
 use DateTimeZone;
 use Illuminate\Console\Events\ScheduledTaskFailed;
 use Illuminate\Console\Events\ScheduledTaskFinished;
+use Illuminate\Console\Events\ScheduledTaskSkipped;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\Schedule;
@@ -118,6 +119,14 @@ class ScheduleMonitor
             'exit_code' => $exitCode !== null && $exitCode !== 0 ? $exitCode : 1,
             'error' => mb_substr($event->exception->getMessage(), 0, self::MAX_ERROR_LENGTH),
         ]);
+    }
+
+    /**
+     * A run stopped by a `->when()` or `->skip()` constraint still counts as on schedule.
+     */
+    public function handleSkipped(ScheduledTaskSkipped $event): void
+    {
+        $this->heartbeat($event->task, HeartbeatEvent::Skipped);
     }
 
     private function describe(Event $event): ScheduledTask
