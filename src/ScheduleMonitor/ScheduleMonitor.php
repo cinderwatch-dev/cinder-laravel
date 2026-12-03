@@ -162,18 +162,19 @@ class ScheduleMonitor
     /**
      * A stable key for a scheduled event: the command with the PHP binary and
      * `artisan` stripped, else its description (job class for `$schedule->job()`),
-     * else a hash of the closure's schedule.
+     * else a hash of the closure's schedule. Cut to the length Cinder stores, so the
+     * key a heartbeat looks up matches the key that was synced.
      */
     private function taskKey(Event $event): string
     {
         if (is_string($event->command) && $event->command !== '') {
             $command = str_replace([PHP_BINARY, "'artisan'", '"artisan"', 'artisan'], '', $event->command);
 
-            return trim((string) preg_replace('/\s+/', ' ', str_replace(["''", '""'], '', $command)));
+            return mb_substr(trim((string) preg_replace('/\s+/', ' ', str_replace(["''", '""'], '', $command))), 0, ScheduledTask::MAX_KEY_LENGTH);
         }
 
         if (is_string($event->description) && $event->description !== '') {
-            return $event->description;
+            return mb_substr($event->description, 0, ScheduledTask::MAX_KEY_LENGTH);
         }
 
         return 'closure:'.sha1($event->expression.'|'.$event->mutexName());
