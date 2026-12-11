@@ -2,6 +2,12 @@
 
 All notable changes to `cinderwatch/cinder-laravel` are documented here.
 
+## [1.1.2] - 2026-12-11
+
+### Fixed
+
+- Restored binding `Cinderwatch\Transport\Transport` in your app to deliver telemetry your own way, and the HTTP send timeout. Both shipped in 1.1.0 and were lost in 1.1.1. The default stays `SyncTransport`, and telemetry sent over HTTP gives up after `timeoutSeconds` when Guzzle is installed.
+
 ## [1.0.1] - 2026-12-01
 
 ### Fixed
